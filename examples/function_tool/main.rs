@@ -1,3 +1,6 @@
+#[path = "../common/project_brief.rs"]
+mod project_brief;
+
 use adk_agent::LlmAgentBuilder;
 use adk_core::{AdkError, Result, ToolContext};
 use adk_model::gemini::GeminiModel;
@@ -39,6 +42,8 @@ async fn calculator(_ctx: Arc<dyn ToolContext>, input: Value) -> Result<Value> {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    project_brief::print_studio_banner("function_tool");
+
     let api_key = std::env::var("GOOGLE_API_KEY")
         .or_else(|_| std::env::var("GEMINI_API_KEY"))
         .expect("GOOGLE_API_KEY or GEMINI_API_KEY must be set");
@@ -47,14 +52,18 @@ async fn main() -> anyhow::Result<()> {
 
     let calc_tool = FunctionTool::new(
         "calculator",
-        "Performs basic arithmetic operations (add, subtract, multiply, divide)",
+        "Performs basic arithmetic (add, subtract, multiply, divide) for fees, totals, and prorations in intake math.",
         calculator,
     )
     .with_parameters_schema::<CalculatorArgs>();
 
-    let agent = LlmAgentBuilder::new("calculator_agent")
-        .description("Agent that can perform calculations")
-        .instruction("Use the calculator tool to perform arithmetic operations. Available operations are: add, subtract, multiply, divide.")
+    let agent = LlmAgentBuilder::new("intake_math_agent")
+        .description("Uses arithmetic for Consumer Law Application intake (amounts, prorations, simple totals).")
+        .instruction(concat!(
+            "You help caseworkers with numeric intake tasks for the Consumer Law Application. ",
+            "Use the calculator tool for arithmetic. Operations: add, subtract, multiply, divide. ",
+            "Interpret results as financial estimates only, not legal conclusions."
+        ))
         .model(Arc::new(model))
         .tool(Arc::new(calc_tool))
         .build()?;

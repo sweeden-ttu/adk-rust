@@ -1,18 +1,17 @@
 {
-  "project": "My Rust Project",
-  "branchName": "ralph/add-user-management",
-  "description": "Add user management functionality",
+  "project": "Consumer Law Application",
+  "branchName": "feature/intake-and-escalation",
+  "description": "Studio project: consumer complaint intake, evidence capture, and escalation paths (aligns with GitHub Project board).",
   "userStories": [
     {
       "id": "US-001",
-      "title": "Create User struct",
-      "description": "As a developer, I want a User struct with basic fields",
+      "title": "Complaint intake schema",
+      "description": "As intake staff, I want a structured schema for complaints so cases are consistent.",
       "acceptanceCriteria": [
-        "User struct with id, name, email, created_at fields",
-        "Derive Debug, Clone, Serialize, Deserialize",
-        "Email validation method",
-        "cargo check passes",
-        "Unit tests for validation"
+        "Document fields: parties, product, amount, dates, channels",
+        "JSON or Rust struct sketch checked into examples or docs",
+        "cargo check passes for any new code",
+        "Unit tests for validation helpers if added"
       ],
       "priority": 1,
       "passes": false,
@@ -20,14 +19,12 @@
     },
     {
       "id": "US-002",
-      "title": "Create UserRepository trait",
-      "description": "Repository pattern for user persistence",
+      "title": "Evidence checklist tool contract",
+      "description": "As a developer, I want a clear tool/API contract for evidence prompts",
       "acceptanceCriteria": [
-        "UserRepository trait with CRUD methods",
-        "In-memory implementation for testing",
-        "Async methods using tokio",
-        "Error handling with custom error types",
-        "100% trait coverage in tests"
+        "Define tool inputs for dispute type (refund_delay, not_received, defective)",
+        "Example JSON request/response",
+        "Fits existing ADK Tool patterns in the repo"
       ],
       "priority": 2,
       "passes": false,
@@ -35,14 +32,12 @@
     },
     {
       "id": "US-003",
-      "title": "Add user service layer",
-      "description": "Business logic separated from data access",
+      "title": "Escalation summary template",
+      "description": "As a caseworker, I want a markdown template for escalation packets",
       "acceptanceCriteria": [
-        "UserService struct with repository dependency",
-        "Methods: create, get, update, delete user",
-        "Validation logic before persistence",
-        "Integration tests",
-        "cargo clippy passes with no warnings"
+        "Template covers timeline, merchant contacts, consumer ask",
+        "Sample filled example in repo",
+        "Linked from Ralph progress or design_patterns outputs"
       ],
       "priority": 3,
       "passes": false,

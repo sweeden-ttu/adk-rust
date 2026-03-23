@@ -50,6 +50,17 @@ Ralph demonstrates ADK-Rust's native loop capabilities for building autonomous d
 
 ## Quick Start
 
+### Studio board
+
+Examples in `adk-rust/examples/` share the **Consumer Law Application** product story. Track work on
+[Project board view](https://github.com/users/sweeden-ttu/projects/11/views/1). When you start a card,
+move it to **In Progress**:
+
+```bash
+# From repo root (after copying item-ids.example.json → item-ids.json and filling PVTI_... ids)
+./examples/scripts/mark-project-in-progress.sh ralph
+```
+
 ### Prerequisites
 
 - Rust 1.85+

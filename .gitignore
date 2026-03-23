@@ -34,6 +34,9 @@ devenv.lock
 .envrc.local
 .pre-commit-config.yaml
 
+# Local mapping of examples → GitHub Project item ids (see item-ids.example.json)
+examples/project-board/item-ids.json
+
 # Environment / Secrets
 .env
 .env.local

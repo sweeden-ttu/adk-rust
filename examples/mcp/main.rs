@@ -36,6 +36,9 @@ use std::sync::Arc;
 use std::time::Duration;
 use tokio::process::Command;
 
+#[path = "../common/project_brief.rs"]
+mod project_brief;
+
 // Mock session for the example
 struct MockSession;
 impl Session for MockSession {
@@ -143,6 +146,7 @@ async fn main() -> anyhow::Result<()> {
 
     println!("MCP Integration Example (rmcp 0.14)");
     println!("====================================\n");
+    project_brief::print_studio_banner("mcp");
 
     // Check for API key
     let api_key = match env::var("GOOGLE_API_KEY") {
@@ -205,12 +209,12 @@ async fn main() -> anyhow::Result<()> {
                     println!();
 
                     let mut agent_builder = LlmAgentBuilder::new("mcp-demo-agent")
-                        .description("Agent with MCP tools from the 'everything' server")
+                        .description("Consumer Law Application demo agent using MCP tools from the 'everything' server")
                         .model(model)
                         .instruction(
-                            "You are a helpful assistant with access to MCP tools. \
-                             Use the 'echo' tool to repeat messages, 'add' to add numbers, \
-                             and 'getTime' to get the current time.",
+                            "You support the Consumer Law Application intake team demo. \
+                             Use MCP tools: 'echo' to repeat intake snippets, 'add' for simple tallies, \
+                             'getTime' for timestamps in logs. Keep answers concise.",
                         );
 
                     for tool in tools {
@@ -222,7 +226,7 @@ async fn main() -> anyhow::Result<()> {
 
                     // Run a query that uses MCP tools
                     let ctx = Arc::new(MockContext::new(
-                        "Use the echo tool to say 'Hello from MCP!' and then tell me the current time.",
+                        "Echo 'Consumer Law Application — MCP probe OK' then report the current time for the intake log.",
                     ));
                     let mut stream: std::pin::Pin<
                         Box<dyn futures::Stream<Item = adk_core::Result<adk_core::Event>> + Send>,

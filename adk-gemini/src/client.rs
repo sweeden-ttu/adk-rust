@@ -48,7 +48,7 @@ static V1_BASE_URL: LazyLock<Url> = LazyLock::new(|| {
 #[derive(Debug, Default, Clone, PartialEq, Eq, Hash, Deserialize, Serialize)]
 pub enum Model {
     // ── Gemini 3.1 (newest generation) ────────────────────────────
-    #[serde(rename = "models/gemini-3.1-pro-preview")]
+    #[serde(rename = "models/gemini-3.1-flash-preview")]
     Gemini31ProPreview,
 
     // ── Gemini 3 ─────────────────────────────────────────────────
@@ -121,7 +121,7 @@ impl Model {
     pub fn as_str(&self) -> &str {
         #[allow(deprecated)]
         match self {
-            Model::Gemini31ProPreview => "models/gemini-3.1-pro-preview",
+            Model::Gemini31ProPreview => "models/gemini-3.1-flash-preview",
             Model::Gemini3ProPreview => "models/gemini-3-pro-preview",
             Model::Gemini3ProImagePreview => "models/gemini-3-pro-image-preview",
             Model::Gemini3FlashPreview => "models/gemini-3-flash-preview",
@@ -154,7 +154,7 @@ impl Model {
     pub fn vertex_model_path(&self, project_id: &str, location: &str) -> String {
         #[allow(deprecated)]
         let model_id = match self {
-            Model::Gemini31ProPreview => "gemini-3.1-pro-preview",
+            Model::Gemini31ProPreview => "gemini-3.1-flash-preview",
             Model::Gemini3ProPreview => "gemini-3-pro-preview",
             Model::Gemini3ProImagePreview => "gemini-3-pro-image-preview",
             Model::Gemini3FlashPreview => "gemini-3-flash-preview",
@@ -197,7 +197,7 @@ impl From<String> for Model {
         let bare = model.strip_prefix("models/").unwrap_or(&model);
         match bare {
             // Gemini 3.1 models (newest generation)
-            "gemini-3.1-pro-preview" => Self::Gemini31ProPreview,
+            "gemini-3.1-flash-preview" => Self::Gemini31ProPreview,
             // Gemini 3 models
             "gemini-3-pro-preview" => Self::Gemini3ProPreview,
             "gemini-3-pro-image-preview" => Self::Gemini3ProImagePreview,

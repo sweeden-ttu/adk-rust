@@ -24,6 +24,11 @@
 //! GOOGLE_API_KEY=... OPENAI_API_KEY=... ANTHROPIC_API_KEY=... \
 //!   cargo run --example vision_test --features vision-test
 //! ```
+//!
+//! Studio banner references the **Consumer Law Application** board (see `examples/common/project_brief.rs`).
+
+#[path = "../common/project_brief.rs"]
+mod project_brief;
 
 use adk_core::{Content, GenerateContentConfig, Llm, LlmRequest, Part};
 use futures::StreamExt;
@@ -178,6 +183,8 @@ async fn main() -> anyhow::Result<()> {
     let mut tested = 0u32;
     let mut passed = 0u32;
     let mut failed = 0u32;
+
+    project_brief::print_studio_banner("vision_test");
 
     println!("╔══════════════════════════════════════════════════════════╗");
     println!("║        ADK Vision / Multimodal Validation Suite         ║");

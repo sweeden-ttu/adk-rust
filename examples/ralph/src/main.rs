@@ -19,6 +19,9 @@
 //! cargo run -p ralph
 //! ```
 
+#[path = "../../common/project_brief.rs"]
+mod project_brief;
+
 use adk_agent::LoopAgent;
 use adk_core::Tool;
 use anyhow::Result;
@@ -40,6 +43,8 @@ async fn main() -> Result<()> {
 
     let config = RalphConfig::from_env()?;
     let prd = Arc::new(Mutex::new(Prd::load(&config.prd_path)?));
+
+    project_brief::print_studio_banner("ralph");
 
     println!("{}", "🤖 Ralph Starting...".bright_green().bold());
     println!("Project: {}", prd.lock().unwrap().project);

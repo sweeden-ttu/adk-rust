@@ -1,3 +1,6 @@
+#[path = "../common/project_brief.rs"]
+mod project_brief;
+
 use adk_agent::LlmAgentBuilder;
 use adk_core::{Agent, Content};
 use adk_model::GeminiModel;
@@ -8,6 +11,8 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     // Load environment variables from .env file
     dotenvy::dotenv().ok();
 
+    project_brief::print_studio_banner("template");
+
     // Ensure API key is set
     let api_key =
         std::env::var("GOOGLE_API_KEY").expect("GOOGLE_API_KEY must be set in .env or environment");
@@ -17,12 +22,14 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     // The placeholders {user:name}, {user:language}, etc. will be replaced
     // by the values from the session state at runtime.
     let agent = LlmAgentBuilder::new("multilingual_assistant")
-        .description("An assistant that adapts to user language")
+        .description(
+            "Consumer Law Application assistant that adapts to user language and expertise",
+        )
         .instruction(
-            "You are assisting {user:name} in {user:language}. \
+            "You help {user:name} with Consumer Law Application intake topics in {user:language}. \
              Respond in {user:language}. \
              User expertise level: {user:expertise}. \
-             Adjust your explanations accordingly.",
+             Adjust depth accordingly; never provide individualized legal advice.",
         )
         .model(Arc::new(model))
         .build()?;
@@ -43,7 +50,7 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
 
     // Prepare initial state
     let mut state = HashMap::new();
-    state.insert("user:name".to_string(), "Alice".into());
+    state.insert("user:name".to_string(), "Marie".into());
     state.insert("user:language".to_string(), "French".into());
     state.insert("user:expertise".to_string(), "intermediate".into());
 
@@ -75,7 +82,9 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     })?;
 
     println!("🤖 Agent ready! Type your questions (or 'exit' to quit).\n");
-    println!("(Context: User=Alice, Language=French, Expertise=Intermediate)\n");
+    println!(
+        "(Context: User=Marie, Language=French, Expertise=Intermediate — Consumer Law Application)\n"
+    );
 
     let stdin = io::stdin();
     let mut stdout = io::stdout();

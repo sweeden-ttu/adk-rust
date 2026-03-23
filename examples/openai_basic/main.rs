@@ -1,4 +1,9 @@
 //! Basic OpenAI provider smoke test — text only, no vision.
+//!
+//! Prompt is framed for the **Consumer Law Application** studio project.
+
+#[path = "../common/project_brief.rs"]
+mod project_brief;
 
 use adk_core::{Content, GenerateContentConfig, Llm, LlmRequest, Part};
 use futures::StreamExt;
@@ -8,6 +13,8 @@ use std::sync::Arc;
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
+
+    project_brief::print_studio_banner("openai_basic");
 
     let api_key = std::env::var("OPENAI_API_KEY")?;
     println!("API key length: {}", api_key.len());
@@ -20,7 +27,10 @@ async fn main() -> anyhow::Result<()> {
         model: model.name().to_string(),
         contents: vec![Content {
             role: "user".to_string(),
-            parts: vec![Part::Text { text: "Say hello in one sentence.".to_string() }],
+            parts: vec![Part::Text {
+                text: "In one sentence, list three facts an intake form should capture for a delayed-refund complaint."
+                    .to_string(),
+            }],
         }],
         config: Some(GenerateContentConfig { max_output_tokens: Some(256), ..Default::default() }),
         tools: HashMap::new(),

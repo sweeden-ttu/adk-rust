@@ -246,6 +246,10 @@ pub struct AgentNode {
     input_mapper: AgentInputMapper,
     /// Map agent events to state updates
     output_mapper: AgentOutputMapper,
+    /// Optional long-term memory (DesignPatterns: reasoning / recall)
+    memory: Option<Arc<dyn adk_core::Memory>>,
+    /// Optional artifact storage (e.g. `FileArtifactService` via `ScopedArtifacts`)
+    artifacts: Option<Arc<dyn adk_core::Artifacts>>,
 }
 
 impl AgentNode {
@@ -257,7 +261,23 @@ impl AgentNode {
             agent,
             input_mapper: Box::new(default_input_mapper),
             output_mapper: Box::new(default_output_mapper),
+            memory: None,
+            artifacts: None,
         }
+    }
+
+    /// Attach memory so `InvocationContext::memory()` is available during the node run.
+    #[must_use]
+    pub fn with_memory(mut self, memory: Arc<dyn adk_core::Memory>) -> Self {
+        self.memory = Some(memory);
+        self
+    }
+
+    /// Attach artifacts so `CallbackContext::artifacts()` is available during the node run.
+    #[must_use]
+    pub fn with_artifacts(mut self, artifacts: Arc<dyn adk_core::Artifacts>) -> Self {
+        self.artifacts = Some(artifacts);
+        self
     }
 
     /// Set custom input mapper
@@ -345,6 +365,8 @@ impl Node for AgentNode {
             ctx.config.thread_id.clone(),
             content,
             self.agent.clone(),
+            self.memory.clone(),
+            self.artifacts.clone(),
         ));
 
         // Run the agent and collect events
@@ -378,6 +400,8 @@ impl Node for AgentNode {
         use futures::StreamExt;
         let name = self.name.clone();
         let agent = self.agent.clone();
+        let memory = self.memory.clone();
+        let artifacts = self.artifacts.clone();
         let input_mapper = &self.input_mapper;
         let thread_id = ctx.config.thread_id.clone();
         let content = (input_mapper)(&ctx.state);
@@ -388,6 +412,8 @@ impl Node for AgentNode {
                 thread_id,
                 content,
                 agent.clone(),
+                memory,
+                artifacts,
             ));
 
             let stream = match agent.run(invocation_ctx).await {
@@ -448,6 +474,8 @@ struct GraphInvocationContext {
     session: Arc<GraphSession>,
     run_config: adk_core::RunConfig,
     ended: std::sync::atomic::AtomicBool,
+    memory: Option<Arc<dyn adk_core::Memory>>,
+    artifacts: Option<Arc<dyn adk_core::Artifacts>>,
 }
 
 impl GraphInvocationContext {
@@ -455,6 +483,8 @@ impl GraphInvocationContext {
         session_id: String,
         user_content: adk_core::Content,
         agent: Arc<dyn adk_core::Agent>,
+        memory: Option<Arc<dyn adk_core::Memory>>,
+        artifacts: Option<Arc<dyn adk_core::Artifacts>>,
     ) -> Self {
         let invocation_id = uuid::Uuid::new_v4().to_string();
         let session = Arc::new(GraphSession::new(session_id));
@@ -467,6 +497,8 @@ impl GraphInvocationContext {
             session,
             run_config: adk_core::RunConfig::default(),
             ended: std::sync::atomic::AtomicBool::new(false),
+            memory,
+            artifacts,
         }
     }
 }
@@ -506,7 +538,7 @@ impl adk_core::ReadonlyContext for GraphInvocationContext {
 #[async_trait]
 impl adk_core::CallbackContext for GraphInvocationContext {
     fn artifacts(&self) -> Option<Arc<dyn adk_core::Artifacts>> {
-        None
+        self.artifacts.clone()
     }
 }
 
@@ -518,7 +550,7 @@ impl adk_core::InvocationContext for GraphInvocationContext {
     }
 
     fn memory(&self) -> Option<Arc<dyn adk_core::Memory>> {
-        None
+        self.memory.clone()
     }
 
     fn session(&self) -> &dyn adk_core::Session {

@@ -4,6 +4,12 @@
 //! for agent evaluation. Test files use the `.test.json` format.
 //!
 //! Run with: cargo run --example eval_basic
+//!
+//! Eval scenarios are framed for the **Consumer Law Application** studio project (see
+//! `examples/common/project_brief.rs`).
+
+#[path = "../common/project_brief.rs"]
+mod project_brief;
 
 use adk_eval::schema::ContentData;
 use adk_eval::{EvalCase, IntermediateData, TestFile, ToolUse, Turn};
@@ -11,6 +17,7 @@ use serde_json::json;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("=== ADK-Eval: Test Definition Basics ===\n");
+    project_brief::print_studio_banner("eval_basic");
 
     // -------------------------------------------------------------------------
     // 1. Create a test file programmatically
@@ -18,66 +25,74 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("1. Creating a test file programmatically...\n");
 
     let test_file = TestFile {
-        eval_set_id: "weather_agent_tests".to_string(),
-        name: "Weather Agent Test Suite".to_string(),
-        description: "Tests for the weather lookup agent".to_string(),
+        eval_set_id: "consumer_law_intake_tests".to_string(),
+        name: "Consumer Law Application — Intake Agent Tests".to_string(),
+        description: "Eval fixtures for complaint triage and refund-status follow-up.".to_string(),
         eval_cases: vec![
-            // Test Case 1: Simple weather query
             EvalCase {
-                eval_id: "test_simple_weather".to_string(),
-                description: "User asks for current weather".to_string(),
+                eval_id: "test_refund_delay_intake".to_string(),
+                description: "User describes a delayed refund on a defective product".to_string(),
                 conversation: vec![Turn {
                     invocation_id: "turn_1".to_string(),
-                    user_content: ContentData::text("What's the weather in San Francisco?"),
+                    user_content: ContentData::text(
+                        "I was promised a refund in 14 days but it has been 30 days — what should I capture?",
+                    ),
                     final_response: Some(ContentData::model_response(
-                        "The weather in San Francisco is 65°F and partly cloudy.",
+                        "Capture order ID, payment method, written promise date, proof of defect, \
+                         and all merchant contact attempts with dates.",
                     )),
                     intermediate_data: Some(IntermediateData {
                         tool_uses: vec![
-                            ToolUse::new("get_weather")
-                                .with_args(json!({"location": "San Francisco"})),
+                            ToolUse::new("intake_checklist")
+                                .with_args(json!({"topic": "refund_delay"})),
                         ],
                         ..Default::default()
                     }),
                 }],
                 session_input: Default::default(),
-                tags: vec!["weather".to_string(), "basic".to_string()],
+                tags: vec!["consumer-law".to_string(), "intake".to_string()],
             },
-            // Test Case 2: Multi-turn conversation
             EvalCase {
-                eval_id: "test_followup_question".to_string(),
-                description: "User asks follow-up question".to_string(),
+                eval_id: "test_followup_documentation".to_string(),
+                description: "Multi-turn: clarify evidence then next step".to_string(),
                 conversation: vec![
                     Turn {
                         invocation_id: "turn_1".to_string(),
-                        user_content: ContentData::text("What's the weather in NYC?"),
+                        user_content: ContentData::text(
+                            "The seller says they never got my return package.",
+                        ),
                         final_response: Some(ContentData::model_response(
-                            "The weather in New York City is 72°F and sunny.",
+                            "Ask for tracking or carrier proof, photos of the return label, \
+                             and any drop-off receipt.",
                         )),
                         intermediate_data: Some(IntermediateData {
                             tool_uses: vec![
-                                ToolUse::new("get_weather").with_args(json!({"location": "NYC"})),
+                                ToolUse::new("evidence_prompts")
+                                    .with_args(json!({"dispute": "return_not_received"})),
                             ],
                             ..Default::default()
                         }),
                     },
                     Turn {
                         invocation_id: "turn_2".to_string(),
-                        user_content: ContentData::text("Will it rain tomorrow?"),
+                        user_content: ContentData::text(
+                            "I have tracking showing delivered to their warehouse.",
+                        ),
                         final_response: Some(ContentData::model_response(
-                            "Tomorrow's forecast for NYC shows a 30% chance of rain.",
+                            "Log the tracking number, delivery timestamp, and carrier; \
+                             flag for escalation if policy window allows.",
                         )),
                         intermediate_data: Some(IntermediateData {
                             tool_uses: vec![
-                                ToolUse::new("get_forecast")
-                                    .with_args(json!({"location": "NYC", "days": 1})),
+                                ToolUse::new("case_note")
+                                    .with_args(json!({"signal": "delivery_confirmed"})),
                             ],
                             ..Default::default()
                         }),
                     },
                 ],
                 session_input: Default::default(),
-                tags: vec!["weather".to_string(), "multi-turn".to_string()],
+                tags: vec!["consumer-law".to_string(), "multi-turn".to_string()],
             },
         ],
     };

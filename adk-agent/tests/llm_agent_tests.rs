@@ -2,6 +2,7 @@ use adk_agent::LlmAgentBuilder;
 use adk_core::{
     Agent, Content, InvocationContext, LlmRequest, Part, ReadonlyContext, RunConfig, ToolContext,
 };
+use adk_model::FailoverLlm;
 use adk_skill::SelectionPolicy;
 use adk_tool::FunctionTool;
 use async_trait::async_trait;
@@ -495,4 +496,40 @@ async fn test_llm_agent_legacy_builder_path_has_no_skill_injection() {
         .join("\n");
 
     assert!(!combined.contains("[skill:"));
+}
+
+#[tokio::test]
+async fn test_llm_agent_runs_with_failover_wrapper() {
+    let primary = Arc::new(MockLlm::new("primary response"));
+    let fallback = Arc::new(MockLlm::new("fallback response"));
+    let failover = FailoverLlm::new(primary)
+        .with_primary_model("gemini-2.5-pro")
+        .with_fallback_model(fallback, "gemini-2.5-flash");
+
+    let agent = LlmAgentBuilder::new("failover_agent")
+        .description("Agent using failover model wrapper")
+        .model(Arc::new(failover))
+        .instruction("Respond briefly")
+        .build()
+        .expect("Failed to build failover agent");
+
+    let ctx = Arc::new(TestContext::new("hello"));
+    let mut stream = agent.run(ctx).await.expect("Agent should run with failover llm");
+
+    use futures::StreamExt;
+    let event = stream.next().await.expect("Expected one event").expect("Event should be Ok");
+    let text = event
+        .llm_response
+        .content
+        .as_ref()
+        .expect("content")
+        .parts
+        .iter()
+        .filter_map(|p| match p {
+            Part::Text { text } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join("");
+    assert!(text.contains("primary response"));
 }

@@ -204,6 +204,7 @@ pub mod azure_ai;
 pub mod bedrock;
 #[cfg(feature = "deepseek")]
 pub mod deepseek;
+pub mod failover_llm;
 #[cfg(feature = "gemini")]
 pub mod gemini;
 #[cfg(feature = "groq")]
@@ -226,6 +227,7 @@ pub use azure_ai::{AzureAIClient, AzureAIConfig};
 pub use bedrock::{BedrockClient, BedrockConfig};
 #[cfg(feature = "deepseek")]
 pub use deepseek::{DeepSeekClient, DeepSeekConfig};
+pub use failover_llm::{FailoverLlm, FailoverPolicy};
 #[cfg(feature = "gemini")]
 pub use gemini::GeminiModel;
 #[cfg(feature = "groq")]

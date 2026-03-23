@@ -7,6 +7,11 @@
 //! ```bash
 //! GOOGLE_API_KEY=... cargo run --example rag_gemini --features rag-gemini
 //! ```
+//!
+//! Retrieval corpus describes **Consumer Law Application** policies and workflows (fictional sample text).
+
+#[path = "../common/project_brief.rs"]
+mod project_brief;
 
 use adk_agent::LlmAgentBuilder;
 use adk_model::gemini::GeminiModel;
@@ -37,6 +42,7 @@ async fn main() -> anyhow::Result<()> {
     println!("=== RAG + Gemini Thinking Model ===");
     println!("Model: {model_name}");
     println!();
+    project_brief::print_studio_banner("rag_gemini");
 
     // --- Build RAG pipeline with Gemini embeddings + in-memory store ---
     let embedding_provider = GeminiEmbeddingProvider::new(&api_key)?;
@@ -57,28 +63,28 @@ async fn main() -> anyhow::Result<()> {
 
     let documents = vec![
         Document {
-            id: "rust-ownership".into(),
-            text: "Rust's ownership system ensures memory safety without garbage collection. \
-                   Each value has exactly one owner at a time. When the owner goes out of scope, \
-                   the value is dropped. Ownership can be transferred (moved) or borrowed via references."
+            id: "intake-sla".into(),
+            text: "Consumer Law Application SLA: acknowledge new complaints within 1 business day; \
+                   assign a caseworker within 3 business days for high-priority financial harm. \
+                   Log every merchant contact attempt with timestamp and channel."
                 .into(),
             metadata: Default::default(),
             source_uri: None,
         },
         Document {
-            id: "rust-async".into(),
-            text: "Async Rust uses futures and the async/await syntax for concurrent programming. \
-                   Futures are lazy — they do nothing until polled. The tokio runtime is the most \
-                   popular executor. Use async-trait for async methods in trait definitions."
+            id: "refund-evidence".into(),
+            text: "Refund disputes: required evidence includes order confirmation, proof of payment, \
+                   photos of defects if applicable, return tracking, and any written refund promises. \
+                   If the merchant disputes receipt, prioritize carrier delivery scans."
                 .into(),
             metadata: Default::default(),
             source_uri: None,
         },
         Document {
-            id: "rust-error-handling".into(),
-            text: "Rust uses Result<T, E> for recoverable errors and panic! for unrecoverable ones. \
-                   The thiserror crate provides derive macros for custom error types. The anyhow crate \
-                   is popular for application-level error handling with context."
+            id: "chargeback-basics".into(),
+            text: "Chargebacks: card networks allow consumers to dispute charges when goods are not as \
+                   described or not received. Intake should capture issuer, last four digits, dispute \
+                   window per network rules, and prior good-faith resolution attempts."
                 .into(),
             metadata: Default::default(),
             source_uri: None,
@@ -95,17 +101,16 @@ async fn main() -> anyhow::Result<()> {
     let rag_tool = RagTool::new(pipeline, "docs");
 
     let agent = LlmAgentBuilder::new("rag_agent")
-        .description("Knowledge assistant with RAG retrieval")
+        .description("Consumer Law Application knowledge assistant with RAG retrieval")
         .instruction(
-            "You are a Rust programming assistant. Use the rag_search tool to find \
-             relevant information before answering. Always cite which document you \
-             found the information in. Be concise.",
+            "You answer questions about the Consumer Law Application using rag_search first. \
+             Cite document ids from retrieval. Be concise and intake-oriented; do not give individualized legal advice.",
         )
         .model(Arc::new(model))
         .tool(Arc::new(rag_tool))
         .build()?;
 
-    println!("Agent ready. Try: 'How does Rust handle memory safety?'\n");
+    println!("Agent ready. Try: 'What evidence do we require for refund disputes?'\n");
 
     adk_cli::console::run_console(
         Arc::new(agent),

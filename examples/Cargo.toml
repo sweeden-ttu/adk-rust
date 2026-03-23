@@ -47,6 +47,18 @@ name = "rag_gemini"
 path = "rag_gemini/main.rs"
 
 [[example]]
+name = "browser_agent"
+path = "browser_agent/main.rs"
+
+[[example]]
+name = "design_patterns_workflow"
+path = "design_patterns_workflow/main.rs"
+
+[[example]]
+name = "milestones_graph"
+path = "milestones_graph/main.rs"
+
+[[example]]
 name = "vision_test"
 path = "vision_test/main.rs"
 
@@ -68,7 +80,9 @@ bedrock = ["adk-model/bedrock"]
 
 [dependencies]
 adk-core.workspace = true
-adk-agent.workspace = true
+adk-agent = { workspace = true, features = ["gemini", "guardrails"] }
+adk-artifact.workspace = true
+adk-guardrail.workspace = true
 adk-model = { workspace = true, features = ["gemini"] }
 adk-gemini.workspace = true
 adk-tool.workspace = true
@@ -79,6 +93,9 @@ adk-graph.workspace = true
 adk-eval.workspace = true
 adk-rag = { workspace = true, optional = true }
 adk-cli.workspace = true
+adk-browser.workspace = true
+chromedriver-manager = "0.4"
+thirtyfour = "0.35"
 tokio = { workspace = true, features = ["full"] }
 anyhow.workspace = true
 futures.workspace = true
@@ -89,6 +106,7 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 async-trait.workspace = true
 dotenvy = "0.15"
+chrono.workspace = true
 miniz_oxide = "0.8"
 rmcp = { version = "0.17", features = ["client", "transport-child-process"] }
 

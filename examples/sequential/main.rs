@@ -1,3 +1,6 @@
+#[path = "../common/project_brief.rs"]
+mod project_brief;
+
 use adk_agent::{LlmAgentBuilder, SequentialAgent};
 use adk_model::gemini::GeminiModel;
 use anyhow::Result;
@@ -5,30 +8,41 @@ use std::sync::Arc;
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    project_brief::print_studio_banner("sequential");
+
     let api_key = std::env::var("GOOGLE_API_KEY")
         .or_else(|_| std::env::var("GEMINI_API_KEY"))
         .expect("GOOGLE_API_KEY or GEMINI_API_KEY must be set");
 
     let model = GeminiModel::new(&api_key, "gemini-2.5-flash")?;
 
-    // Step 1: Analyze the topic
+    // Step 1: Triage the consumer narrative
     let analyzer = LlmAgentBuilder::new("analyzer")
-        .description("Analyzes topics")
-        .instruction("Analyze the given topic and identify key points.")
+        .description("Triage consumer complaint narratives")
+        .instruction(concat!(
+            "For the Consumer Law Application intake: read the user's text, ",
+            "list parties, products, dates, amounts, and claimed harm in short bullets."
+        ))
         .model(Arc::new(GeminiModel::new(&api_key, "gemini-2.5-flash")?))
         .build()?;
 
-    // Step 2: Expand on the analysis
+    // Step 2: Map to intake checklist
     let expander = LlmAgentBuilder::new("expander")
-        .description("Expands on analysis")
-        .instruction("Take the analysis and expand on each key point with details.")
+        .description("Expands triage into checklist items")
+        .instruction(concat!(
+            "Expand each bullet into concrete intake fields to capture ",
+            "(evidence, order IDs, channel of purchase, prior contact, desired remedy)."
+        ))
         .model(Arc::new(GeminiModel::new(&api_key, "gemini-2.5-flash")?))
         .build()?;
 
-    // Step 3: Summarize
+    // Step 3: Case summary for staff
     let summarizer = LlmAgentBuilder::new("summarizer")
-        .description("Summarizes content")
-        .instruction("Create a concise summary of the expanded analysis.")
+        .description("Summarizes for a human reviewer")
+        .instruction(concat!(
+            "Produce a concise case summary a caseworker can scan in under a minute, ",
+            "with suggested next step labels (e.g. documentation request, merchant contact, escalation)."
+        ))
         .model(Arc::new(model))
         .build()?;
 
