@@ -36,6 +36,9 @@ members = [
     # Examples (essential only — full collection in adk-playground repo)
     "examples",
     "examples/ralph",
+
+    # Research pipeline
+    "../research-pipeline",
 ]
 exclude = [
     # Git-only packages with GPU dependencies (build explicitly with: cargo build -p adk-mistralrs)
