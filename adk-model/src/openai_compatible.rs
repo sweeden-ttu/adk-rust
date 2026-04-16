@@ -296,6 +296,15 @@ impl Llm for OpenAICompatible {
                         .await
                         .map_err(|e| AdkError::Model(format!("{provider_name} response parse error: {e}")))?;
 
+                    if let Some(err) = raw_json.get("error") {
+                        let msg = err
+                            .get("message")
+                            .and_then(|m| m.as_str())
+                            .or_else(|| raw_json.get("message").and_then(|m| m.as_str()))
+                            .unwrap_or("provider returned an error object without a message");
+                        return Err(AdkError::Model(format!("{provider_name}: {msg}")));
+                    }
+
                     tracing::debug!(
                         provider = %provider_name,
                         model = %model,
