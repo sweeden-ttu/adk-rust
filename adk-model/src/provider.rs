@@ -38,7 +38,7 @@ impl ModelProvider {
     pub const fn default_model(self) -> &'static str {
         match self {
             Self::Gemini => "gemini-3.1-flash-lite-preview",
-            Self::Openai => "gpt-5-mini",
+            Self::Openai => "gpt-oss-20b",
             Self::Anthropic => "claude-sonnet-4-5-20250929",
             Self::Deepseek => "deepseek-chat",
             Self::Groq => "llama-3.3-70b-versatile",

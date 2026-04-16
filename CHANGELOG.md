@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Anthropic**: `FileData` with image MIME types (jpeg/png/gif/webp) now maps to `ImageBlock` with `UrlImageSource` instead of text fallback, enabling direct image URL vision.
 
 #### OpenAI Reasoning Model Support (adk-model)
-- **Reasoning content extraction**: OpenAI-compatible client now uses direct reqwest calls instead of async-openai's HTTP client, enabling extraction of `reasoning_content` from reasoning models (o3, o4-mini, gpt-5-mini) that async-openai 0.33 silently drops. Reasoning content maps to `Part::Thinking`.
+- **Reasoning content extraction**: OpenAI-compatible client now uses direct reqwest calls instead of async-openai's HTTP client, enabling extraction of `reasoning_content` from reasoning models (o3, o4-mini, gpt-oss-20b) that async-openai 0.33 silently drops. Reasoning content maps to `Part::Thinking`.
 - **Empty text filtering**: `from_openai_response` and new `from_raw_openai_response` now filter empty text parts produced by reasoning models when all tokens go to internal chain-of-thought.
 
 ### Changed
@@ -37,8 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **AdkError documentation**: All 9 error variants now have doc comments describing their use (Agent, Model, Tool, Session, Artifact, Memory, Config, Io, Serde).
 
 #### Examples
-- **openai_basic**: Default model changed from `gpt-5-mini` to `gpt-4o-mini`, `max_output_tokens` increased from 64 to 256 (reasoning models need headroom). Supports `OPENAI_MODEL` env var override.
-- **vision_test**: OpenAI model changed from `gpt-5-mini` to `gpt-4o-mini`.
+- **openai_basic**: Default model changed from `gpt-oss-20b` to `gpt-4o-mini`, `max_output_tokens` increased from 64 to 256 (reasoning models need headroom). Supports `OPENAI_MODEL` env var override.
+- **vision_test**: OpenAI model changed from `gpt-oss-20b` to `gpt-4o-mini`.
 - **Cleanup**: Removed 20 non-essential `openai_*` example directories (full collection in adk-playground repo).
 
 #### adk-model
@@ -410,7 +410,7 @@ Thanks to the following people for their contributions to this release:
 - **Vertex AI Streaming**: `adk-gemini` refactored with `GeminiBackend` trait — pluggable `StudioBackend` (REST) and `VertexBackend` (REST SSE streaming + gRPC fallback)
 - **Realtime Stabilization**: `adk-realtime` audio transport rewritten with raw bytes, Gemini Live session corrected, event types renamed for OpenAI SDK alignment
 - **Multi-Provider Codegen**: ADK Studio code generation now supports Gemini, OpenAI, Anthropic, DeepSeek, Groq, and Ollama (was hardcoded to Gemini)
-- **2026 Model Names**: All docs, examples, and source defaults updated to current model names (gemini-2.5-flash, gpt-5-mini, claude-sonnet-4-5-20250929, etc.)
+- **2026 Model Names**: All docs, examples, and source defaults updated to current model names (gemini-2.5-flash, gpt-oss-20b, claude-sonnet-4-5-20250929, etc.)
 - **Response Parsing Tests**: 25 rigorous tests covering Gemini response edge cases (safety ratings, streaming chunks, function calls, grounding metadata, citations)
 - **Code Health**: Span-based line numbers in doc-audit analyzer, validation refactor in adk-ui, dead code cleanup, CONTRIBUTING.md rewrite
 
@@ -472,7 +472,7 @@ Thanks to the following people for their contributions to this release:
 ### Changed
 - All model name defaults updated to 2026 versions across 95+ files:
   - `gemini-2.0-flash` → `gemini-2.5-flash`
-  - `gpt-4o` / `gpt-4o-mini` → `gpt-5-mini`
+  - `gpt-4o` / `gpt-4o-mini` → `gpt-oss-20b`
   - `claude-sonnet-4-20250514` → `claude-sonnet-4-5-20250929`
   - `gemini-2.0-flash-live-preview-04-09` → `gemini-live-2.5-flash-native-audio`
 - `adk-doc-audit` now depends on `proc-macro2` with `span-locations` feature for accurate line numbers

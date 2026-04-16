@@ -700,7 +700,7 @@ The trait that all LLM providers implement:
 ```rust
 #[async_trait]
 pub trait Llm: Send + Sync {
-    /// Model identifier (e.g., "gemini-2.5-flash", "gpt-5-mini")
+    /// Model identifier (e.g., "gemini-2.5-flash", "gpt-oss-20b")
     fn name(&self) -> &str;
     
     /// Generate content (streaming or non-streaming)

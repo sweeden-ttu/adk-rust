@@ -360,7 +360,7 @@ fn openai_cheapest_spec() -> ProviderSpec {
     ProviderSpec {
         name: "openai-cheapest",
         model_env_candidates: &["OPENAI_CHEAPEST_MODEL", "OPENAI_MODEL"],
-        default_model: "gpt-5-mini",
+        default_model: "gpt-oss-20b",
         required_envs: &["OPENAI_API_KEY"],
         supports_tools: true,
         build_model: |model_name| {

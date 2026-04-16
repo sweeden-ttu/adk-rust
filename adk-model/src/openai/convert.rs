@@ -319,7 +319,7 @@ pub fn from_openai_response(resp: &CreateChatCompletionResponse) -> LlmResponse 
 ///
 /// Unlike [`from_openai_response`], this parses the raw JSON directly so it can
 /// extract fields that `async-openai` 0.33 does not model, such as
-/// `reasoning_content` returned by reasoning models (o3, gpt-5-mini, etc.).
+/// `reasoning_content` returned by reasoning models (o3, gpt-oss-20b, etc.).
 pub fn from_raw_openai_response(json: &serde_json::Value) -> LlmResponse {
     let choice = json.get("choices").and_then(|c| c.get(0));
 
@@ -327,7 +327,7 @@ pub fn from_raw_openai_response(json: &serde_json::Value) -> LlmResponse {
         let message = &choice["message"];
         let mut parts = Vec::new();
 
-        // Extract reasoning_content (returned by reasoning models like o3, gpt-5-mini)
+        // Extract reasoning_content (returned by reasoning models like o3, gpt-oss-20b)
         if let Some(reasoning) = message.get("reasoning_content").and_then(|v| v.as_str()) {
             if !reasoning.is_empty() {
                 parts.push(Part::Thinking { thinking: reasoning.to_string(), signature: None });

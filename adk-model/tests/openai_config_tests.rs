@@ -30,7 +30,7 @@ mod openai_reasoning {
 
     #[test]
     fn config_without_reasoning_effort_is_none() {
-        let config = OpenAIConfig::new("test-key", "gpt-5-mini");
+        let config = OpenAIConfig::new("test-key", "gpt-oss-20b");
         assert_eq!(config.reasoning_effort, None);
     }
 
@@ -45,7 +45,7 @@ mod openai_reasoning {
 
     #[test]
     fn config_without_reasoning_effort_omits_field() {
-        let config = OpenAIConfig::new("test-key", "gpt-5-mini");
+        let config = OpenAIConfig::new("test-key", "gpt-oss-20b");
         let json = serde_json::to_value(&config).unwrap();
         assert!(json.get("reasoning_effort").is_none());
     }

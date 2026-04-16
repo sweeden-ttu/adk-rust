@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Rust](https://img.shields.io/badge/rust-1.85%2B-orange.svg)
 
-> **🚀 v0.4.0 Released!** Focused, leaner framework. Extracted UI/Studio to standalone repos. Tiered feature presets (standard default builds in ~50s, not ~2min). Consolidated 7 OpenAI-compatible providers into presets (-1,000 lines). Vertex AI deps now opt-in. OpenAI reasoning model support (o3, gpt-5-mini). Gemini thinking model fix for multi-turn tool calling. `#[tool]` proc macro and `cargo-adk` scaffolding CLI. All 25 crates audited, documented, and tested. See [CHANGELOG](CHANGELOG.md) for full details.
+> **🚀 v0.4.0 Released!** Focused, leaner framework. Extracted UI/Studio to standalone repos. Tiered feature presets (standard default builds in ~50s, not ~2min). Consolidated 7 OpenAI-compatible providers into presets (-1,000 lines). Vertex AI deps now opt-in. OpenAI reasoning model support (o3, gpt-oss-20b). Gemini thinking model fix for multi-turn tool calling. `#[tool]` proc macro and `cargo-adk` scaffolding CLI. All 25 crates audited, documented, and tested. See [CHANGELOG](CHANGELOG.md) for full details.
 >
 > **Contributors:** Many thanks to [@mikefaille](https://github.com/mikefaille) — AdkIdentity design, realtime audio, LiveKit bridge, skill system. [@rohan-panickar](https://github.com/rohan-panickar) — OpenAI-compatible providers, xAI, multimodal content. [@dhruv-pant](https://github.com/dhruv-pant) — Gemini service account auth. [@danielsan](https://github.com/danielsan) — Google deps issue & PR (#181, #203), RAG crash report (#205). [@CodingFlow](https://github.com/CodingFlow) — Gemini 3 thinking level, global endpoint, citationSources (#177, #178, #179). [@ctylx](https://github.com/ctylx) — skill discovery fix (#204). [@poborin](https://github.com/poborin) — project config proposal (#176). [Get started →](https://github.com/zavora-ai/adk-rust/wiki/quickstart)
 
@@ -66,7 +66,7 @@ ADK supports multiple LLM providers with a unified API:
 | Provider | Model Examples | Feature Flag |
 |----------|---------------|--------------|
 | Gemini | `gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-3-pro-preview`, `gemini-3-flash-preview` | (default) |
-| OpenAI | `gpt-5`, `gpt-5-mini`, `gpt-5-nano` | `openai` |
+| OpenAI | `gpt-5`, `gpt-oss-20b`, `gpt-5-nano` | `openai` |
 | Anthropic | `claude-sonnet-4-5-20250929`, `claude-opus-4-5-20251101`, `claude-haiku-4-5-20251001` | `anthropic` |
 | DeepSeek | `deepseek-chat`, `deepseek-reasoner` | `deepseek` |
 | Groq | `meta-llama/llama-4-scout-17b-16e-instruct`, `llama-3.3-70b-versatile` | `groq` |
@@ -264,7 +264,7 @@ use adk_rust::Launcher;
 async fn main() -> AnyhowResult<()> {
     dotenvy::dotenv().ok();
     let api_key = std::env::var("OPENAI_API_KEY")?;
-    let model = OpenAIClient::new(OpenAIConfig::new(api_key, "gpt-5-mini"))?;
+    let model = OpenAIClient::new(OpenAIConfig::new(api_key, "gpt-oss-20b"))?;
 
     let agent = LlmAgentBuilder::new("assistant")
         .instruction("You are a helpful assistant.")
@@ -936,7 +936,7 @@ Contributions welcome! Please open an issue or pull request on GitHub.
 - **Tiered feature presets** — Default changed from `full` to `standard` (~50s build). `minimal` (~30s), `standard` (default), `full` (~2min). Non-Gemini users no longer compile Google Cloud SDK.
 - **Consolidated 7 OpenAI-compatible providers** — Fireworks, Together, Mistral, Perplexity, Cerebras, SambaNova, xAI collapsed into `OpenAICompatibleConfig` presets (-1,000 lines). Feature flags preserved as backward-compatible aliases.
 - **Vertex AI deps opt-in** — `adk-gemini` default changed from `[studio, vertex]` to `[studio]`. Google Cloud deps only compile with `features = ["gemini-vertex"]`.
-- **OpenAI reasoning model support** — Direct reqwest calls replace async-openai HTTP client, extracting `reasoning_content` from o3/gpt-5-mini. Empty text filtering for thinking models.
+- **OpenAI reasoning model support** — Direct reqwest calls replace async-openai HTTP client, extracting `reasoning_content` from o3/gpt-oss-20b. Empty text filtering for thinking models.
 - **Gemini thinking model fix** — `thoughtSignature` no longer serialized in request payloads, fixing 400 errors in multi-turn tool calling with thinking models (#205).
 - **Full crate audit** — All 25 crates: doc comments on all public items, stale versions bumped, dead code removed, convention violations fixed, shared utilities extracted.
 - **CI overhaul** — Split into parallel fmt/clippy/test gates with nextest (~11x faster).

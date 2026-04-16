@@ -13,7 +13,7 @@ A flexible framework for developing AI agents with simplicity and power. Model-a
 | Provider | Feature Flag | Default Model |
 |----------|-------------|---------------|
 | Gemini | `gemini` (default) | `gemini-2.5-flash` |
-| OpenAI | `openai` | `gpt-5-mini` |
+| OpenAI | `openai` | `gpt-oss-20b` |
 | Anthropic | `anthropic` | `claude-sonnet-4-5-20250929` |
 | DeepSeek | `deepseek` | `deepseek-chat` |
 | Groq | `groq` | `llama-3.3-70b-versatile` |

@@ -9,7 +9,7 @@
 //! This crate provides LLM implementations for ADK agents. Currently supports:
 //!
 //! - [`GeminiModel`] - Google's Gemini models (3 Pro, 2.5 Flash, etc.)
-//! - `OpenAIClient` - OpenAI models (GPT-5, GPT-5-mini, o3, etc.) — requires `openai` feature
+//! - `OpenAIClient` - OpenAI models (GPT-5, gpt-oss-20b, o3, etc.) — requires `openai` feature
 //! - `AzureOpenAIClient` - Azure OpenAI Service — requires `openai` feature
 //! - `OpenAICompatible` - Any OpenAI-compatible API (xAI, Fireworks, Together, Mistral, Perplexity, Cerebras, SambaNova, or custom) — requires `openai` feature, use `OpenAICompatibleConfig` presets
 //! - `AnthropicClient` - Anthropic Claude models — requires `anthropic` feature
@@ -39,7 +39,7 @@
 //!
 //! let model = OpenAIClient::new(OpenAIConfig::new(
 //!     std::env::var("OPENAI_API_KEY").unwrap(),
-//!     "gpt-5-mini",
+//!     "gpt-oss-20b",
 //! )).unwrap();
 //! ```
 //!
@@ -139,7 +139,7 @@
 //! | Model | Description |
 //! |-------|-------------|
 //! | `gpt-5` | Strongest coding and agentic model with adaptive reasoning |
-//! | `gpt-5-mini` | Efficient variant for most tasks |
+//! | `gpt-oss-20b` | Efficient variant for most tasks |
 //! | `o3` | Advanced reasoning model for complex problem solving |
 //! | `o4-mini` | Efficient reasoning model (200K context) |
 //! | `gpt-4.1` | General purpose model with 1M context |

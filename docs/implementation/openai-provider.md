@@ -416,7 +416,7 @@ use adk_agent::LlmAgent;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let model = OpenAIClient::new(OpenAIProvider {
         api_key: std::env::var("OPENAI_API_KEY")?,
-        model: "gpt-5-mini".to_string(),
+        model: "gpt-oss-20b".to_string(),
         organization_id: None,
         project_id: None,
     })?;

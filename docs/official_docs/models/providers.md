@@ -168,7 +168,7 @@ async fn main() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
     
     let api_key = std::env::var("OPENAI_API_KEY")?;
-    let model = OpenAIClient::new(OpenAIConfig::new(&api_key, "gpt-5-mini"))?;
+    let model = OpenAIClient::new(OpenAIConfig::new(&api_key, "gpt-oss-20b"))?;
 
     let agent = LlmAgentBuilder::new("openai_assistant")
         .description("OpenAI-powered assistant")
@@ -190,7 +190,7 @@ use adk_rust::prelude::*;
 use serde_json::json;
 use std::sync::Arc;
 
-let model = OpenAIClient::new(OpenAIConfig::new(&api_key, "gpt-5-mini"))?;
+let model = OpenAIClient::new(OpenAIConfig::new(&api_key, "gpt-oss-20b"))?;
 
 let agent = LlmAgentBuilder::new("data_extractor")
     .model(Arc::new(model))
@@ -281,7 +281,7 @@ Available levels: `Low` (fastest), `Medium` (balanced), `High` (most thorough).
 |-------|-------------|---------|
 | `gpt-5.1` | Latest iteration with improved performance | 256K tokens |
 | `gpt-5` | State-of-the-art unified model with adaptive thinking | 256K tokens |
-| `gpt-5-mini` | Efficient version for most tasks (recommended) | 128K tokens |
+| `gpt-oss-20b` | Efficient version for most tasks (recommended) | 128K tokens |
 | `gpt-4o` | Multimodal model (deprecated August 2025) | 128K tokens |
 | `gpt-4o-mini` | Fast and affordable (deprecated August 2025) | 128K tokens |
 
@@ -497,7 +497,7 @@ use std::sync::Arc;
 let model: Arc<dyn adk_core::Llm> = Arc::new(
     // Pick one:
     // GeminiModel::new(&api_key, "gemini-2.5-flash")?
-    // OpenAIClient::new(OpenAIConfig::new(&api_key, "gpt-5-mini"))?
+    // OpenAIClient::new(OpenAIConfig::new(&api_key, "gpt-oss-20b"))?
     // AnthropicClient::new(AnthropicConfig::new(&api_key, "claude-sonnet-4-5-20250929"))?
     // DeepSeekClient::chat(&api_key)?
     // GroqClient::llama70b(&api_key)?

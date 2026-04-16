@@ -231,7 +231,7 @@ let model = OllamaModel::new(OllamaConfig::new("llama3.2"))?;
 | Provider | Model Examples | Feature Flag |
 |----------|---------------|--------------|
 | Gemini | `gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-3-pro-preview` | (default) |
-| OpenAI | `gpt-5`, `gpt-5-mini`, `gpt-4o-mini` | `openai` |
+| OpenAI | `gpt-5`, `gpt-oss-20b`, `gpt-4o-mini` | `openai` |
 | Anthropic | `claude-sonnet-4-5-20250929`, `claude-opus-4-5-20251101` | `anthropic` |
 | DeepSeek | `deepseek-chat`, `deepseek-reasoner` | `deepseek` |
 | Groq | `meta-llama/llama-4-scout-17b-16e-instruct`, `llama-3.3-70b-versatile` | `groq` |

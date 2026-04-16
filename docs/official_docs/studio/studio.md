@@ -340,7 +340,7 @@ use adk_model::openai::{OpenAIClient, OpenAIConfig};
 let openai_api_key = std::env::var("OPENAI_API_KEY")
     .expect("OPENAI_API_KEY must be set");
 
-let model = Arc::new(OpenAIClient::new(OpenAIConfig::new(&openai_api_key, "gpt-5-mini"))?);
+let model = Arc::new(OpenAIClient::new(OpenAIConfig::new(&openai_api_key, "gpt-oss-20b"))?);
 ```
 
 Example with Ollama (local, no API key):

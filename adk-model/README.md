@@ -76,7 +76,7 @@ use std::sync::Arc;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let api_key = std::env::var("OPENAI_API_KEY")?;
-    let model = OpenAIClient::new(OpenAIConfig::new(api_key, "gpt-5-mini"))?;
+    let model = OpenAIClient::new(OpenAIConfig::new(api_key, "gpt-oss-20b"))?;
 
     let agent = LlmAgentBuilder::new("assistant")
         .model(Arc::new(model))
@@ -400,7 +400,7 @@ See [Gemini models documentation](https://ai.google.dev/gemini-api/docs/models/g
 |-------|-------------|
 | `gpt-5.1` | Latest iteration with improved performance (256K context) |
 | `gpt-5` | State-of-the-art unified model with adaptive thinking |
-| `gpt-5-mini` | Efficient version for most tasks (128K context) |
+| `gpt-oss-20b` | Efficient version for most tasks (128K context) |
 | `gpt-4o` | Multimodal model (deprecated August 2025) |
 | `gpt-4o-mini` | Fast and affordable (deprecated August 2025) |
 
